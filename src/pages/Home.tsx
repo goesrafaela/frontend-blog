@@ -60,44 +60,7 @@ export default function Home() {
 
   return (
     <div className="page">
-      <header className="nav">
-        <div className="nav__inner">
-          <Link to="/" className="brand" aria-label="Home">
-            <span className="brand__mark">&lt;M/&gt;</span>
-          </Link>
-
-          <nav className="menu">
-            <Link to="/" className="menu__link">
-              Home
-            </Link>
-            <Link to="/posts" className="menu__link">
-              Artigos
-            </Link>
-
-            <div className="menu__divider" />
-
-            {!isAuth ? (
-              <>
-                <Link to="/login" className="menu__link">
-                  Entrar
-                </Link>
-                <Link to="/register" className="btn btn--primary">
-                  Cadastrar
-                </Link>
-              </>
-            ) : (
-              <>
-                <span className="menu__user" title={user?.email}>
-                  {user?.name}
-                </span>
-                <button className="btn btn--ghost" onClick={logout}>
-                  Sair
-                </button>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      {/* ✅ REMOVIDO: header/nav local (Navbar agora é global no App.tsx) */}
 
       <main>
         <section className="hero">
@@ -122,6 +85,21 @@ export default function Home() {
                 Começar a Escrever
               </Link>
             </div>
+
+            {/* opcional: microtexto quando logado */}
+            {isAuth && (
+              <p className="muted" style={{ marginTop: 14 }}>
+                Logada como <strong>{user?.name}</strong>
+                {"  "}
+                <button
+                  className="btn btn--ghost"
+                  style={{ marginLeft: 10 }}
+                  onClick={logout}
+                >
+                  Sair
+                </button>
+              </p>
+            )}
           </div>
         </section>
 
@@ -189,21 +167,21 @@ export default function Home() {
           )}
         </section>
 
-        <section className="cta">
-          <div className="cta__inner">
-            <h3 className="cta__title">Compartilhe Seu Conhecimento</h3>
-            <p className="cta__text">
-              Junte-se à nossa comunidade de escritores e compartilhe suas
-              experiências e conhecimentos em tecnologia.
-            </p>
-            <Link
-              to={isAuth ? "/posts/new" : "/register"}
-              className="btn btn--primary"
-            >
-              Criar Conta Gratuita
-            </Link>
-          </div>
-        </section>
+        {/* ✅ QUANDO LOGADA: remove CTA de cadastro */}
+        {!isAuth && (
+          <section className="cta">
+            <div className="cta__inner">
+              <h3 className="cta__title">Compartilhe Seu Conhecimento</h3>
+              <p className="cta__text">
+                Junte-se à nossa comunidade de escritores e compartilhe suas
+                experiências e conhecimentos em tecnologia.
+              </p>
+              <Link to="/register" className="btn btn--primary">
+                Criar Conta Gratuita
+              </Link>
+            </div>
+          </section>
+        )}
 
         <footer className="footer">
           <div className="footer__inner">

@@ -25,7 +25,7 @@ export default function MyPosts() {
   async function loadPosts() {
     try {
       const { data } = await api.get<Post[]>("/posts/me");
-      setPosts(data);
+      setPosts(data || []);
     } finally {
       setLoading(false);
     }
@@ -40,24 +40,39 @@ export default function MyPosts() {
 
   useEffect(() => {
     loadPosts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="page">
       <main className="section">
-        {/* Header */}
-        <div className="dashboardHead">
-          <div>
-            <h1 className="pageTitle">Dashboard</h1>
-            <p className="pageSubtitle">Bem-vindo de volta, {user?.name}!</p>
+        {/* HEADER (igual referência) */}
+        <div className="dashTop">
+          <div className="dashTop__left">
+            <h1 className="dashTop__title">Dashboard</h1>
+            <p className="dashTop__subtitle">
+              Bem-vindo de volta, {user?.name}!
+            </p>
           </div>
 
-          <Link to="/posts/new" className="btn btn--primary">
-            + Novo Artigo
-          </Link>
+          <div className="dashTop__right">
+            <Link to="/settings" className="btn btn--outline">
+              <span className="btnIcon" aria-hidden>
+                ⚙
+              </span>
+              Configurações
+            </Link>
+
+            <Link to="/posts/new" className="btn btn--primary">
+              <span className="btnIcon" aria-hidden>
+                ＋
+              </span>
+              Novo Artigo
+            </Link>
+          </div>
         </div>
 
-        {/* Métricas (mock) */}
+        {/* STATS (mock) */}
         <DashboardStats
           items={[
             { label: "Total de Artigos", value: posts.length, icon: "file" },
@@ -67,41 +82,73 @@ export default function MyPosts() {
           ]}
         />
 
-        {/* Conteúdo */}
-        <div className="dashboardGrid">
-          <section className="card card--list">
-            <h2 className="cardTitle">Meus Artigos</h2>
+        {/* GRID */}
+        <div className="dashGrid">
+          <section className="dashCard">
+            <div className="dashCard__head">
+              <h2 className="dashCard__title">Meus Artigos</h2>
+            </div>
 
-            {loading ? (
-              <p className="muted">Carregando...</p>
-            ) : posts.length === 0 ? (
-              <p className="muted">Você ainda não publicou artigos.</p>
-            ) : (
-              posts.map((post) => (
-                <MyPostItem
-                  key={post.id}
-                  post={post}
-                  onDelete={(id) => setDeleteId(id)}
-                />
-              ))
-            )}
+            <div className="dashCard__body">
+              {loading ? (
+                <p className="muted">Carregando...</p>
+              ) : posts.length === 0 ? (
+                <p className="muted">Você ainda não publicou artigos.</p>
+              ) : (
+                <div className="myPostsList">
+                  {posts.map((post) => (
+                    <MyPostItem
+                      key={post.id}
+                      post={post}
+                      onDelete={(id) => setDeleteId(id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </section>
 
-          {/* Atividade recente (mock visual) */}
-          <section className="card">
-            <h2 className="cardTitle">Atividade Recente</h2>
-            <p className="muted">Comentários recentes (mock)</p>
+          <section className="dashCard">
+            <div className="dashCard__head">
+              <h2 className="dashCard__title">Atividade Recente</h2>
+            </div>
+
+            <div className="dashCard__body">
+              <div className="activity">
+                <ActivityItem />
+                <ActivityItem />
+                <ActivityItem />
+              </div>
+            </div>
           </section>
         </div>
       </main>
 
-      {/* Modal */}
+      {/* MODAL DELETE */}
       {deleteId && (
         <DeleteModal
           onCancel={() => setDeleteId(null)}
           onConfirm={confirmDelete}
         />
       )}
+    </div>
+  );
+}
+
+function ActivityItem() {
+  return (
+    <div className="activityItem">
+      <div className="activityAvatar" aria-hidden />
+      <div className="activityText">
+        <div className="activityLine">
+          <strong>Marie Smith</strong>
+          <span className="muted"> comentou em </span>
+          <span className="activityTitle">
+            O Futuro da Inteligência Artificial em 2025
+          </span>
+        </div>
+        <div className="activityMeta muted">5 min atrás</div>
+      </div>
     </div>
   );
 }
