@@ -7,16 +7,23 @@ import PostCreate from "../pages/PostCreate";
 import PostEdit from "../pages/PostEdit";
 import MyPosts from "../pages/MyPosts";
 import PrivateRoute from "./PrivateRoute";
+import Home from "../pages/Home";
 
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<PostsList />} />
+      {/* Home */}
+      <Route path="/" element={<Home />} />
+
+      {/* Posts */}
+      <Route path="/posts" element={<PostsList />} />
       <Route path="/posts/:id" element={<PostDetails />} />
 
+      {/* Auth */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
+      {/* Private */}
       <Route
         path="/posts/new"
         element={
