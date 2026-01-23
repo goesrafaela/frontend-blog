@@ -1,73 +1,262 @@
-# React + TypeScript + Vite
+# Backend - Blog API 📝
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+API desenvolvida em **Node.js + Express + TypeScript** com banco **MySQL**, responsável por autenticação de usuários e gerenciamento de artigos (posts) de um sistema de blog.
 
-Currently, two official plugins are available:
+## 🚀 Tecnologias utilizadas
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js
+- Express
+- TypeScript
+- MySQL
+- mysql2
+- JWT (jsonwebtoken)
+- bcrypt
+- multer (upload de imagens)
+- dotenv
+- cors
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 📌 Funcionalidades
 
-## Expanding the ESLint configuration
+### 👤 Autenticação
+- Cadastro de usuário
+- Login com geração de token JWT
+- Senhas criptografadas com bcrypt
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 📰 Posts (Artigos)
+- Listar posts (público)
+- Visualizar post por ID (público)
+- Criar post (restrito - usuário autenticado)
+- Editar post (restrito - somente autor)
+- Remover post (restrito - somente autor)
+- Upload de imagem banner do post
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🗂️ Estrutura do projeto
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+  config/
+  controllers/
+  database/
+  middlewares/
+  routes/
+  services/
+  utils/
+  app.ts
+  server.ts
+uploads/
+dump.sql
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## ⚙️ Configuração do projeto
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1) Clonar o repositório
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd backend-blog
 ```
+
+### 2) Instalar dependências
+```bash
+npm install
+```
+
+---
+
+## 🛠️ Configuração do Banco de Dados
+
+Este projeto utiliza **MySQL**.
+
+### 1) Criar o banco a partir do dump
+O arquivo `dump.sql` está disponível na raiz do projeto.
+
+#### Importando via terminal:
+```bash
+mysql -u root -p < dump.sql
+```
+
+Ou, se preferir, importe usando o **MySQL Workbench**:
+- Server → Data Import  
+- Import from Self-Contained File  
+- Selecione o arquivo `dump.sql`  
+- Start Import  
+
+---
+
+## 🔐 Variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto seguindo este exemplo:
+
+```env
+PORT=3000
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=SUASENHA
+DB_NAME=blog_db
+
+JWT_SECRET=supersecret123
+```
+
+> Recomenda-se criar também um `.env.example` para facilitar a configuração.
+
+---
+
+## ▶️ Rodando o projeto
+
+### Ambiente de desenvolvimento
+```bash
+npm run dev
+```
+
+O servidor ficará disponível em:
+```
+http://localhost:3000
+```
+
+---
+
+## 📍 Rotas da API
+
+### Health Check
+#### `GET /health`
+Resposta:
+```json
+{ "status": "ok" }
+```
+
+---
+
+## 👤 Auth
+
+### Cadastro
+#### `POST /auth/register`
+Body:
+```json
+{
+  "name": "Maria",
+  "email": "maria@email.com",
+  "password": "123456"
+}
+```
+
+Resposta (exemplo):
+```json
+{
+  "message": "User created successfully",
+  "user": {
+    "id": 1,
+    "name": "Maria",
+    "email": "maria@email.com"
+  }
+}
+```
+
+---
+
+### Login
+#### `POST /auth/login`
+Body:
+```json
+{
+  "email": "maria@email.com",
+  "password": "123456"
+}
+```
+
+Resposta (exemplo):
+```json
+{
+  "token": "SEU_TOKEN_JWT",
+  "user": {
+    "id": 1,
+    "name": "Maria",
+    "email": "maria@email.com"
+  }
+}
+```
+
+---
+
+## 📰 Posts
+
+### Listar posts (público)
+#### `GET /posts`
+
+---
+
+### Buscar post por ID (público)
+#### `GET /posts/:id`
+
+---
+
+### Criar post (privado)
+#### `POST /posts`
+Requer Header:
+```
+Authorization: Bearer SEU_TOKEN_JWT
+```
+
+Formato: `multipart/form-data`
+
+Campos:
+- `title` (texto)
+- `content` (texto)
+- `banner` (arquivo - imagem)
+
+---
+
+### Editar post (privado)
+#### `PUT /posts/:id`
+Requer Header:
+```
+Authorization: Bearer SEU_TOKEN_JWT
+```
+
+Body:
+```json
+{
+  "title": "Novo título",
+  "content": "Novo conteúdo"
+}
+```
+
+---
+
+### Remover post (privado)
+#### `DELETE /posts/:id`
+Requer Header:
+```
+Authorization: Bearer SEU_TOKEN_JWT
+```
+
+---
+
+## 🖼️ Uploads (imagens)
+As imagens são salvas localmente na pasta:
+
+```
+/uploads
+```
+
+E ficam disponíveis via URL:
+```
+http://localhost:3000/uploads/NOME_DO_ARQUIVO.png
+```
+
+---
+
+## ✅ Observações importantes
+- Apenas usuários autenticados podem criar/editar/remover posts.
+- Apenas o autor do post pode editar/remover seu próprio post.
+- O banco pode ser recriado facilmente usando o arquivo `dump.sql`.
+
+---
+
+## 📄 Licença
+Este projeto foi desenvolvido para fins de avaliação técnica.
