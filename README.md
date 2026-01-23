@@ -1,262 +1,96 @@
-# Backend - Blog API 📝
+# TechBlog — Frontend (React + TypeScript)
 
-API desenvolvida em **Node.js + Express + TypeScript** com banco **MySQL**, responsável por autenticação de usuários e gerenciamento de artigos (posts) de um sistema de blog.
+Frontend do sistema de blog. Permite visualizar artigos publicamente e, após autenticação, criar, editar e excluir artigos.
 
-## 🚀 Tecnologias utilizadas
+## Stack
 
-- Node.js
-- Express
-- TypeScript
-- MySQL
-- mysql2
-- JWT (jsonwebtoken)
-- bcrypt
-- multer (upload de imagens)
-- dotenv
-- cors
+- React + TypeScript
+- Vite
+- React Router DOM
+- Axios
 
----
+## Requisitos
 
-## 📌 Funcionalidades
+- Node.js 18+
+- NPM (ou Yarn/PNPM)
 
-### 👤 Autenticação
-- Cadastro de usuário
-- Login com geração de token JWT
-- Senhas criptografadas com bcrypt
+## Como rodar
 
-### 📰 Posts (Artigos)
-- Listar posts (público)
-- Visualizar post por ID (público)
-- Criar post (restrito - usuário autenticado)
-- Editar post (restrito - somente autor)
-- Remover post (restrito - somente autor)
-- Upload de imagem banner do post
+### 1) Instalar dependências
 
----
-
-## 🗂️ Estrutura do projeto
-
-```
-src/
-  config/
-  controllers/
-  database/
-  middlewares/
-  routes/
-  services/
-  utils/
-  app.ts
-  server.ts
-uploads/
-dump.sql
-```
-
----
-
-## ⚙️ Configuração do projeto
-
-### 1) Clonar o repositório
-```bash
-git clone <URL_DO_REPOSITORIO>
-cd backend-blog
-```
-
-### 2) Instalar dependências
 ```bash
 npm install
 ```
 
----
+### 2) Ambiente (opcional)
 
-## 🛠️ Configuração do Banco de Dados
+Por padrão, a API é consumida em `http://localhost:3000`.
 
-Este projeto utiliza **MySQL**.
-
-### 1) Criar o banco a partir do dump
-O arquivo `dump.sql` está disponível na raiz do projeto.
-
-#### Importando via terminal:
-```bash
-mysql -u root -p < dump.sql
-```
-
-Ou, se preferir, importe usando o **MySQL Workbench**:
-- Server → Data Import  
-- Import from Self-Contained File  
-- Selecione o arquivo `dump.sql`  
-- Start Import  
-
----
-
-## 🔐 Variáveis de ambiente
-
-Crie um arquivo `.env` na raiz do projeto seguindo este exemplo:
+Se quiser configurar via variável de ambiente, crie um arquivo `.env` na raiz:
 
 ```env
-PORT=3000
-
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=SUASENHA
-DB_NAME=blog_db
-
-JWT_SECRET=supersecret123
+VITE_API_URL=http://localhost:3000
 ```
 
-> Recomenda-se criar também um `.env.example` para facilitar a configuração.
+> Se você não usar `.env`, mantenha/ajuste a `baseURL` em `src/api/axios.ts`.
 
----
+### 3) Rodar em desenvolvimento
 
-## ▶️ Rodando o projeto
-
-### Ambiente de desenvolvimento
 ```bash
 npm run dev
 ```
 
-O servidor ficará disponível em:
-```
-http://localhost:3000
-```
+A aplicação ficará disponível em:
+
+- http://localhost:5173
+
+## Estrutura de pastas (resumo)
+
+- `src/api/` → configuração do Axios + interceptor do token
+- `src/components/` → componentes reutilizáveis (Navbar, modais, cards, forms)
+- `src/contexts/` → AuthContext (login/logout, sessão persistida)
+- `src/pages/` → páginas (Home, Lista, Detalhe, Dashboard, Create/Edit, Settings)
+- `src/routes/` → rotas + `PrivateRoute`
+
+## Autenticação (frontend)
+
+- No login, o JWT é salvo no `localStorage` na chave `token`
+- Um interceptor do Axios injeta automaticamente:
+  - `Authorization: Bearer <token>`
+- Ao recarregar a página, o `AuthProvider` chama `GET /users/me`:
+  - se ok → mantém o usuário logado
+  - se falhar → remove o token e desloga
+
+## Upload de banner (frontend)
+
+Nas páginas de criação/edição de post, o upload é enviado via `FormData`:
+
+- Campos: `title`, `content`
+- Arquivo: `banner`
+
+## Rotas do Frontend
+
+Públicas:
+
+- `/` → Home
+- `/posts` → Lista de artigos
+- `/posts/:id` → Detalhe do artigo
+- `/login` → Login
+- `/register` → Cadastro
+
+Privadas:
+
+- `/my-posts` → Dashboard
+- `/posts/new` → Criar artigo
+- `/posts/:id/edit` → Editar artigo
+- `/settings` → Configurações do perfil
+
+## Scripts
+
+- `npm run dev` → desenvolvimento
+- `npm run build` → build de produção
+- `npm run preview` → pré-visualizar build
 
 ---
 
-## 📍 Rotas da API
-
-### Health Check
-#### `GET /health`
-Resposta:
-```json
-{ "status": "ok" }
-```
-
----
-
-## 👤 Auth
-
-### Cadastro
-#### `POST /auth/register`
-Body:
-```json
-{
-  "name": "Maria",
-  "email": "maria@email.com",
-  "password": "123456"
-}
-```
-
-Resposta (exemplo):
-```json
-{
-  "message": "User created successfully",
-  "user": {
-    "id": 1,
-    "name": "Maria",
-    "email": "maria@email.com"
-  }
-}
-```
-
----
-
-### Login
-#### `POST /auth/login`
-Body:
-```json
-{
-  "email": "maria@email.com",
-  "password": "123456"
-}
-```
-
-Resposta (exemplo):
-```json
-{
-  "token": "SEU_TOKEN_JWT",
-  "user": {
-    "id": 1,
-    "name": "Maria",
-    "email": "maria@email.com"
-  }
-}
-```
-
----
-
-## 📰 Posts
-
-### Listar posts (público)
-#### `GET /posts`
-
----
-
-### Buscar post por ID (público)
-#### `GET /posts/:id`
-
----
-
-### Criar post (privado)
-#### `POST /posts`
-Requer Header:
-```
-Authorization: Bearer SEU_TOKEN_JWT
-```
-
-Formato: `multipart/form-data`
-
-Campos:
-- `title` (texto)
-- `content` (texto)
-- `banner` (arquivo - imagem)
-
----
-
-### Editar post (privado)
-#### `PUT /posts/:id`
-Requer Header:
-```
-Authorization: Bearer SEU_TOKEN_JWT
-```
-
-Body:
-```json
-{
-  "title": "Novo título",
-  "content": "Novo conteúdo"
-}
-```
-
----
-
-### Remover post (privado)
-#### `DELETE /posts/:id`
-Requer Header:
-```
-Authorization: Bearer SEU_TOKEN_JWT
-```
-
----
-
-## 🖼️ Uploads (imagens)
-As imagens são salvas localmente na pasta:
-
-```
-/uploads
-```
-
-E ficam disponíveis via URL:
-```
-http://localhost:3000/uploads/NOME_DO_ARQUIVO.png
-```
-
----
-
-## ✅ Observações importantes
-- Apenas usuários autenticados podem criar/editar/remover posts.
-- Apenas o autor do post pode editar/remover seu próprio post.
-- O banco pode ser recriado facilmente usando o arquivo `dump.sql`.
-
----
-
-## 📄 Licença
-Este projeto foi desenvolvido para fins de avaliação técnica.
+Frontend desenvolvido para fins de avaliação técnica.
